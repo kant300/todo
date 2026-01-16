@@ -16,62 +16,84 @@ import org.springframework.web.bind.annotation.PostMapping;
 @Controller
 @RequiredArgsConstructor
 public class TodoController {
+
+    // Todo 비즈니스 로직 처리 서비스
     private final TodoService todoService;
+
+    // 페이지네이션 정보 생성 유틸 클래스
     private final PageInfo pageInfo;
 
-    //1. 조회
-    //HTML에서 현재 페이지 정보를 받아서 (@PageableDefault(page=1) : 페이지정보가 없으면 1페이지를 기본값으로)
-    //해다 페이지의 데이터를 조회
-    //조회된 데이터의 페이지정보를 만든다.
-    //데이터와 페이지정볼르 list.html에 전달
+    // ===================== 목록 조회 =====================
+    // 페이지 정보를 전달받아 Todo 목록 조회
+    // 조회된 결과로 페이지네이션 정보를 생성하여 화면에 전달
+    @GetMapping({"/", "/todo/list"})
+    public String listForm(
+            // 페이지 정보가 없으면 기본값으로 1페이지 설정
+            @PageableDefault(page = 1) Pageable pageable,
+            Model model
+    ) {
+        // 요청된 페이지의 Todo 목록 조회
+        Page<TodoDTO> list = todoService.list(pageable);
 
-    @GetMapping({"/","/todo/list"})
-    public String listForm(@PageableDefault(page=1) Pageable pageable, Model model){
-        Page<TodoDTO> list = todoService.list(pageable);//해당페이지의 데이터를 조회
-        PageInfoDTO pageInfoDTO = pageInfo.getPageInfo(list);//조회된 정보로 페이지정보를 만든다.
+        // 조회 결과를 기반으로 페이지네이션 정보 생성
+        PageInfoDTO pageInfoDTO = pageInfo.getPageInfo(list);
 
+        // 목록 데이터와 페이지 정보 전달
         model.addAttribute("todoDTO", list);
         model.addAttribute("pageInfoDTO", pageInfoDTO);
 
         return "todo/list";
     }
 
-
-    //2. 삽입
+    // ===================== 등록 화면 =====================
     @GetMapping("/todo/register")
-    public String registerForm(){
+    public String registerForm() {
         return "todo/register";
     }
+
+    // ===================== 등록 처리 =====================
     @PostMapping("/todo/register")
-    public String registerProc(TodoDTO todoDTO){
+    public String registerProc(TodoDTO todoDTO) {
+
+        // Todo 등록 처리
         todoService.register(todoDTO);
 
+        // 목록 화면으로 이동
         return "redirect:/todo/list";
     }
 
-    //3. 수정
+    // ===================== 수정 화면 =====================
     @GetMapping("/todo/modify")
-    public String modifyForm(Long id, Model model){
+    public String modifyForm(Long id, Model model) {
+
+        // 수정할 Todo 데이터 조회
         TodoDTO todoDTO = todoService.read(id);
 
-        model.addAttribute("todoDTO",todoDTO);
+        // 조회된 데이터 전달
+        model.addAttribute("todoDTO", todoDTO);
 
         return "todo/modify";
-
     }
+
+    // ===================== 수정 처리 =====================
     @PostMapping("/todo/modify")
     public String modifyProc(TodoDTO todoDTO){
+
+        // Todo 수정 처리
         todoService.modify(todoDTO);
 
+        // 목록 화면으로 이동
         return "redirect:/todo/list";
     }
 
-    //4. 삭제
+    // ===================== 삭제 처리 =====================
     @GetMapping("/todo/remove")
-    public String removeProc(Long id){
+    public String removeProc(Long id) {
+
+        // ID에 해당하는 Todo 삭제
         todoService.remove(id);
-        return "redirect:/todo/list";//삭제후 목록으로 이동
+
+        // 목록 화면으로 이동
+        return "redirect:/todo/list";
     }
-
 }
-
